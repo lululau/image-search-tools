@@ -51,19 +51,16 @@ async def search_unsplash(keyword: str, count: int = 1) -> list[str]:
         # Wait additional time for lazy-loaded images
         await page.wait_for_timeout(5000)
 
-        # Try to get images - handle potential context destruction
-        images = []
+        # Use XPath to get images that are NOT inside span elements
+        # XPath: //img[not(ancestor::span)] selects all img elements without a span ancestor
+        xpath_selector = "xpath=//img[not(ancestor::span)]"
+
         try:
-            # Wait for images to be present
-            await page.wait_for_selector("img[srcset]", timeout=10000)
-            images = await page.query_selector_all("img[srcset]")
+            await page.wait_for_selector(xpath_selector, timeout=10000)
+            images = await page.query_selector_all(xpath_selector)
         except Exception:
-            # Fallback: try to get any images
-            try:
-                await page.wait_for_selector("img", timeout=5000)
-                images = await page.query_selector_all("img")
-            except Exception:
-                pass
+            # Fallback to all images
+            images = await page.query_selector_all("img")
 
         # Filter images to only Unsplash images
         unsplash_images = []

@@ -1,13 +1,14 @@
-# Unsplash 图片搜索脚本
+# 图片搜索脚本
 
-使用 playwright-stealth 在 Unsplash 上搜索图片并获取原始 URL 的 Python 脚本。
+使用 playwright-stealth 在 Unsplash 和 Google Images 上搜索图片并获取 URL 的 Python 脚本。
 
 ## 功能
 
 - 使用 `playwright-stealth` 绕过反爬虫检测
+- 支持 Unsplash 和 Google Images 两种图片来源
 - 支持关键词搜索
 - 可指定返回结果数量（默认 1）
-- 输出高质量原始图片 URL
+- 输出图片 URL（Unsplash 为高质量原图，Google Images 为缩略图）
 
 ## 安装
 
@@ -22,6 +23,7 @@ uv tool install .
 
 # 或使用已安装的工具
 unsplash-search playwright install chromium
+google-images playwright install chromium
 ```
 
 ### 方式二：本地运行
@@ -38,6 +40,7 @@ uv run playwright install chromium
 
 ### 全局安装后
 
+**Unsplash 搜索（高质量原图）：**
 ```bash
 # 搜索 1 张猫咪图片（默认）
 unsplash-search cat
@@ -49,17 +52,36 @@ unsplash-search dog -n 5
 unsplash-search --help
 ```
 
+**Google Images 搜索（缩略图）：**
+```bash
+# 搜索 1 张猫咪图片（默认）
+google-images cat
+
+# 搜索 5 张狗狗图片
+google-images dog -n 5
+
+# 查看帮助
+google-images --help
+```
+
 ### 本地运行
 
+**Unsplash 搜索：**
 ```bash
 # 搜索 1 张猫咪图片（默认）
 uv run python main.py cat
 
 # 搜索 5 张狗狗图片
 uv run python main.py dog -n 5
+```
 
-# 查看帮助
-uv run python main.py --help
+**Google Images 搜索：**
+```bash
+# 搜索 1 张猫咪图片（默认）
+uv run python google_images.py cat
+
+# 搜索 5 张狗狗图片
+uv run python google_images.py dog -n 5
 ```
 
 ### 卸载全局工具
@@ -70,9 +92,16 @@ uv tool uninstall playwright-stealth-demo
 
 ## 输出示例
 
+**Unsplash（高质量原图）：**
 ```
 https://plus.unsplash.com/premium_photo-1667030474693-6d0632f97029?q=80&w=2000&auto=format
 https://images.unsplash.com/photo-1495360010541-f48722b34f7d?q=80&w=2000&auto=format
+```
+
+**Google Images（缩略图）：**
+```
+https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeU6CzgOvFAvrMXn2YX5EqFOTsq84LIMD5llVWEm3t8Xo4419LnrcesDBc&s
+https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRO1jPsVSz9AQVIYK99hxeoVpcfV6jRZoJPqrkyEQxvvDU2HaqgH0Ppw3JE&s
 ```
 
 ## 反爬虫绕过技术
@@ -81,10 +110,15 @@ https://images.unsplash.com/photo-1495360010541-f48722b34f7d?q=80&w=2000&auto=fo
 
 1. **API 变化**：`playwright-stealth` v2.0+ 版本 API 发生变化，旧文档中的 `stealth_async` 函数已不存在。
 
-2. **Headless 模式检测**：Unsplash 会检测 headless 浏览器，导致：
+2. **Headless 模式检测**：Unsplash 和 Google 都会检测 headless 浏览器，导致：
    - 页面元素选择器找不到
    - 超时错误
    - 返回空内容
+
+3. **Google Images 复杂结构**：
+   - 使用缩略图 URL，原图需要点击预览面板
+   - 预览面板通过 JavaScript 动态加载
+   - 网络请求拦截方式复杂且不稳定
 
 ### 解决方案
 
@@ -96,6 +130,7 @@ https://images.unsplash.com/photo-1495360010541-f48722b34f7d?q=80&w=2000&auto=fo
 | 真实视口大小 | 1920x1080 |
 | 多重等待策略 | networkidle/domcontentloaded 兜底 |
 | 额外等待时间 | 让懒加载图片完成加载 |
+| Google 缩略图方案 | 直接返回缩略图 URL，避免复杂交互 |
 
 ### 核心代码
 
@@ -122,3 +157,13 @@ context = await browser.new_context(
 - Python >= 3.14
 - playwright >= 1.49.0
 - playwright-stealth >= 2.0.1
+
+## 项目结构
+
+```
+.
+├── main.py           # Unsplash 图片搜索脚本
+├── google_images.py  # Google Images 图片搜索脚本
+├── pyproject.toml    # 项目配置
+└── README.md         # 项目文档
+```
