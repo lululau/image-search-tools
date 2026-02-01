@@ -12,3 +12,6 @@ dependencies = [
 [project.scripts]
 unsplash-search = "main:main"
 google-images = "google_images:main"
+
+[tool.setuptools]
+py-modules = ["main", "google_images"]
