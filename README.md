@@ -11,6 +11,21 @@
 
 ## 安装
 
+### 方式一：全局安装（推荐）
+
+```bash
+# 从项目目录安装为全局工具
+uv tool install .
+
+# 安装 Playwright 浏览器
+~/.local/bin/uvx --with playwright playwright install chromium
+
+# 或使用已安装的工具
+unsplash-search playwright install chromium
+```
+
+### 方式二：本地运行
+
 ```bash
 # 安装依赖
 uv sync
@@ -21,6 +36,21 @@ uv run playwright install chromium
 
 ## 使用
 
+### 全局安装后
+
+```bash
+# 搜索 1 张猫咪图片（默认）
+unsplash-search cat
+
+# 搜索 5 张狗狗图片
+unsplash-search dog -n 5
+
+# 查看帮助
+unsplash-search --help
+```
+
+### 本地运行
+
 ```bash
 # 搜索 1 张猫咪图片（默认）
 uv run python main.py cat
@@ -30,6 +60,12 @@ uv run python main.py dog -n 5
 
 # 查看帮助
 uv run python main.py --help
+```
+
+### 卸载全局工具
+
+```bash
+uv tool uninstall playwright-stealth-demo
 ```
 
 ## 输出示例
