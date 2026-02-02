@@ -1,5 +1,5 @@
 [project]
-name = "playwright-stealth-demo"
+name = "image-search-tools"
 version = "0.1.0"
 description = "Search Unsplash for images using playwright-stealth"
 readme = "README.md"
@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.scripts]
-unsplash-search = "main:main"
+unsplash-images = "main:main"
 google-images = "google_images:main"
 
 [tool.setuptools]

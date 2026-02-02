@@ -59,7 +59,7 @@ wheels = [
 ]
 
 [[package]]
-name = "playwright-stealth-demo"
+name = "image-search-tools"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

@@ -22,7 +22,7 @@ uv tool install .
 ~/.local/bin/uvx --with playwright playwright install chromium
 
 # 或使用已安装的工具
-unsplash-search playwright install chromium
+unsplash-images playwright install chromium
 google-images playwright install chromium
 ```
 
@@ -43,13 +43,13 @@ uv run playwright install chromium
 **Unsplash 搜索（高质量原图）：**
 ```bash
 # 搜索 1 张猫咪图片（默认）
-unsplash-search cat
+unsplash-images cat
 
 # 搜索 5 张狗狗图片
-unsplash-search dog -n 5
+unsplash-images dog -n 5
 
 # 查看帮助
-unsplash-search --help
+unsplash-images --help
 ```
 
 **Google Images 搜索（缩略图）：**
@@ -87,7 +87,7 @@ uv run python google_images.py dog -n 5
 ### 卸载全局工具
 
 ```bash
-uv tool uninstall playwright-stealth-demo
+uv tool uninstall image-search-tools
 ```
 
 ## 输出示例
