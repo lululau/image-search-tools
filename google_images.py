@@ -6,18 +6,33 @@ from asyncio import run
 from playwright.async_api import async_playwright
 from playwright_stealth import Stealth
 
+try:
+    import browser_cookie3
+    HAS_COOKIE3 = True
+except ImportError:
+    HAS_COOKIE3 = False
+
+
+def _get_google_cookies() -> list[dict]:
+    if not HAS_COOKIE3:
+        return []
+    try:
+        cj = browser_cookie3.chrome(domain_name='google.com')
+        return [
+            {
+                'name': c.name,
+                'value': c.value,
+                'domain': c.domain,
+                'path': c.path,
+                'secure': bool(c.secure),
+            }
+            for c in cj
+        ]
+    except Exception:
+        return []
+
 
 async def search_google_images(keyword: str, count: int = 1) -> list[str]:
-    """
-    Search Google Images for images and return original URLs.
-
-    Args:
-        keyword: Search keyword
-        count: Number of results to return (default: 1)
-
-    Returns:
-        List of image URLs (thumbnails from Google)
-    """
     urls = []
 
     async with async_playwright() as p:
@@ -29,35 +44,36 @@ async def search_google_images(keyword: str, count: int = 1) -> list[str]:
         )
         context = await browser.new_context(
             viewport={'width': 1920, 'height': 1080},
-            user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+            user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+                       'AppleWebKit/537.36 (KHTML, like Gecko) '
+                       'Chrome/131.0.0.0 Safari/537.36'
         )
 
         await stealth.apply_stealth_async(context)
 
+        cookies = _get_google_cookies()
+        if cookies:
+            await context.add_cookies(cookies)
+
         page = await context.new_page()
 
-        # Navigate to Google Images search
         search_url = f"https://www.google.com/search?q={keyword}&tbm=isch"
         await page.goto(search_url, wait_until="domcontentloaded")
-
-        # Wait for images to load
         await page.wait_for_timeout(3000)
-
-        # Scroll to load more images
         await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
         await page.wait_for_timeout(2000)
 
-        # Use XPath to get thumbnail images that are NOT inside span elements
-        # XPath: //img[contains(@src, 'encrypted-tbn') and not(ancestor::span)]
-        xpath_selector = "xpath=//img[contains(@src, 'encrypted-tbn') and not(ancestor::span)]"
-
+        xpath_selector = (
+            "xpath=//img[contains(@src, 'encrypted-tbn') "
+            "and not(ancestor::span)]"
+        )
         try:
             thumbnail_imgs = await page.query_selector_all(xpath_selector)
         except Exception:
-            # Fallback to all thumbnail images
-            thumbnail_imgs = await page.query_selector_all('img[src*="encrypted-tbn"]')
+            thumbnail_imgs = await page.query_selector_all(
+                'img[src*="encrypted-tbn"]'
+            )
 
-        # Extract URLs
         seen_urls = set()
         for img in thumbnail_imgs[:count * 10]:
             try:
@@ -89,7 +105,6 @@ def main():
     )
 
     args = parser.parse_args()
-
     urls = run(search_google_images(args.keyword, args.number))
 
     for url in urls:
